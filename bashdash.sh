@@ -88,7 +88,7 @@ level_1(){
     put 15 52 E
     put 12 58 "====="; put 8 64 "====="; put 7 65 "ooo"
     put 15 64 "^^"
-    rect 13 78 15 80 "#"; put 15 86 E; put 12 85 "o o o"; rect 13 93 15 95 "#"
+    rect 13 78 15 80 '#'; put 15 86 E; put 12 85 "o o o"; rect 13 93 15 95 '#'
     put 12 98 "========"; put 11 99 "o o o o"
     put 15 112 E
     put 12 117 "====="; put 11 118 "ooo"
