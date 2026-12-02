@@ -143,7 +143,7 @@ tile(){ #col, row
 }
 
 update(){
-    local pc
+    local pc top bot nx nc ny r i ex ey blk target acc
     ((tick++))
     pc=$((px / 10)) # column player is in
 
@@ -151,6 +151,53 @@ update(){
     grounded=0
     if ((py % 10 == 0 && vy >= 0)); then # check if exactly aligned to row
         tile "$pc" $((py / 10 + 1))
-        [[ $TL == [#=]]]
-        # pause on this
+        [[ $TL == [#T=] ]] && grounded=1
+    fi
+    # coyote basically you can still jump for a little bit after walking off ledge
+    if ((grounded)); then coyote=4; elif ((coyote > 0)); then ((coyote--)); fi
+
+    # buffered jump to make game easier
+    if ((jbuf > 0)); then
+        if ((coyote > 0)); then vy=-JUMPV jbuf=0 coyote=0 grounded=0 # negative vy is moving up
+        else ((jbuf--)); fi
+    fi
+
+    # horizonal expected position / intent -> velocity
+    target=0
+    if ((hold > 0)); then
+        ((hold--))
+        target=$((dir * VMAX))
+    fi
+    acc=$((grounded ? 3 : 2)) # 3 is on ground, 2 is in air
+    # push vx to target by acc each frame
+    if ((vx < target)); then ((vx += acc)); ((vx > target)) && vx=$target
+    elif ((vx > target)); then ((vx -= acc)); ((vx < target)) && vx=$target
+    fi
+
+    # horizontal wall collision
+    if ((vx != 0)); then
+        nx=$((px + vx))
+        ((nx < 0)) && nx=0 # clamp to left
+        ((nx > LW * 10 - 10)) && nx=$((LW * 10 - 10)) # clamp to right
+        nc=$((nx / 10))
+        if ((nc != pc)); then
+            top=$((py / 10)) bot=$(((py + 9) / 10)) blk=0 # 1 or 2 rows player overlaps
+            tile "$nc" "$top"; [[ $TL == [#T] ]] && blk=1
+            if ((!blk && bot != top)); then tile "$nc" "$bot"; [[ $TL == [#T] ]] && blk=1; fi
+            if ((blk)); then
+                # hitting a wall, stop flush against side
+                if ((vx > 0)); then nx=$((nc * 10 - 1)); else nx=$(((nc + 1) * 10)); fi
+                vx=0
+            fi
+        fi
+        px=$nx pc=$((px / 10))
+    fi
+
+    #vertical movement
+    
+
+
+
+
+        
 }
