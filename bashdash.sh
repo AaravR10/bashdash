@@ -217,6 +217,22 @@ update(){
         py=$ny
     fi
 
+    # touching tiles
+    top=$((py / 10)) bot=$(((py + 9) / 10))
+    for r in "$top" "$bot"; do
+        tile "$pc" "$r"
+        case $TL in
+            o) put "$r" "$pc" ' '
+                ((score += 10, coins++))
+                if ((coins >= nextlife)); then ((lives++, nextlife += 50)); fi ;;
+            '^'|'~') RESULT=dead; return ;;
+            '|'|F) RESULT=clear; return ;;
+        esac
+        ((top == bot)) && break
+    done
+
+    
+
 
         
 }
