@@ -83,7 +83,19 @@ level_1(){
     put 12 14 "====="; put 11 15 "o o o"
     rect 14 24 15 28 '#'; put 13 25 "ooo"
     put 15 34 E
-    # will write later, going to write physics engine first
+    put 11 36 "======"; put 10 37 "oooo"
+    put 13 45 "ooo"
+    put 15 52 E
+    put 12 58 "====="; put 8 64 "====="; put 7 65 "ooo"
+    put 15 64 "^^"
+    rect 13 78 15 80 "#"; put 15 86 E; put 12 85 "o o o"; rect 13 93 15 95 "#"
+    put 12 98 "========"; put 11 99 "o o o o"
+    put 15 112 E
+    put 12 117 "====="; put 11 118 "ooo"
+    put 15 120 "^^^"
+    rect 15 126 15 135 '#'; rect 14 128 15 135 '#'; rect 13 130 15 135 '#'; rect 12 132 15 135 '#'
+    put 11 133 "ooo"
+    rect 5 146 15 146 '|'; put 5 147 F
 }
 
 level_2(){
