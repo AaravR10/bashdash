@@ -194,9 +194,28 @@ update(){
     fi
 
     #vertical movement
-    
-
-
+    if ((!grounded)); then
+        ((vy += GRAV))
+        ((vy > MAXFALL)) && vy=$MAXFALL
+    fi
+    if ((vy > 0)); then # falling, check every row that the player passes through
+        ny=$((py + vy))
+        for ((r = (py + 9) / 10 + 1; r <= (ny + 9) / 10; r++)); do
+            tile "$pc" "$r"
+            # land on ground or platform
+            if [[ $TL == [#T=] ]]; then ny=$(((r - 1) * 10)) vy=0; break; fi
+        done
+        py=$ny
+    elif ((vy < 0)); then #rising/jumping check every row
+        ny=$((py + vy))
+        ((ny < 0)) && ny=0 vy=0
+        for ((r = py / 10 -1; r >= ny / 10; r--)); do
+            tile "$pc" "$r"
+            # you can jump through =
+            if [[ $TL == [#T] ]]; then ny=$(((r + 1) * 10)) vy=0; break; fi
+        done
+        py=$ny
+    fi
 
 
         
