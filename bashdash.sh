@@ -72,3 +72,85 @@ rect(){ #r1,c1,r2,c2
 ground(){ rect 16 "$1" 17 "$2" '#'; } #two rows from column $1 to column $2
 lava(){ rect 16 "$1" 17 "$2" '~'; }
 cloud(){ put "$1" $(($2 + 1)) "cccc"; put $(($1 + 1)) "$2" "cccccc"; }
+
+# level data
+level_1(){
+    lvl_new 160 "/home/sweet/home"
+    cloud 2 10; cloud 3 42; cloud 1 76; cloud 2 108; cloud 3 138
+    ground 0 44; ground 48 70; ground 74 100; ground 105 159
+    # will write later, going to write physics engine first
+}
+
+level_2(){
+    lvl_new 170 "System Conquest"
+    # will write later, going to write physics engine first
+}
+
+level_3(){
+    lvl_new 180 "Into the Linuxverse"
+    # will write later, going to write physics engine first
+}
+
+# pulls spawns out of the map and turns ground top (#) into grass (T)
+lvl_finish(){
+    local r c line pre above out ch
+    EX=() EY=() ED=() EA=() # x,y, direction, alive
+    SX=1 SY=0
+    for ((r = 0; r < MAPH; r++)); do
+        line=${map[r]}
+        while [[ $line == *E* ]]; do # check if line has enemy anywhere in it
+            pre=${line%%E*}; c=${#pre} # %%E* cuts off first E and everything after so length of what is left is in the E column
+            EX+=("$c"); EY+=("$r"); ED+=(-1); EA+=(1)
+            line=$pre' '${line:c+1} # rebuild row with space where e was
+        done
+        if [[ $line == *p* ]]; then
+            pre=${line%%P*}; SX=${#pre}; SY=$r
+            line=$pre' '${line:SX+1}
+        fi
+        map[r]=$line
+    done
+    # walk rows bottom up, # with no # on top becomes grass (T)
+    for ((r = MAPH - 1; r >= 1; r--)); do
+        line=${map[r]}
+        [[ $line == *'#'* ]] || continue
+        above=${map[r-1]} out=
+        for ((c = 0; c < LW; c++)); do
+            ch=${line:c:1} # single character at column c
+            [[ $ch == '#' && ${above:c:1} != '#' ]] && ch=T
+            out+=$ch
+        done
+        map[r]=$out
+    done
+}
+
+load_level(){
+    "level_$LEVEL"
+    lvl_finish
+    px=$((SX * 10)) py=$((SY * 10)) # tile to fixed point tenths
+    vx=0 vy=0 dir=0 hold=0 jbuf=0 coyote=0 grounded=0 tick=0
+    RESULT=
+}
+# -- physics --
+# i'm so scared
+# stack overflow says functions can't return strings cheaply
+# tile() writes answer to global variable TL
+tile(){ #col, row
+    if (( $2 < 0 || $2 >= MAPH || $1 < 0 || $1 >= LW )); then #outside of map is just empty
+        TL=' '
+    else
+        TL=${map[$2]:$1:1}
+    fi
+}
+
+update(){
+    local pc
+    ((tick++))
+    pc=$((px / 10)) # column player is in
+
+    # ground collision logic
+    grounded=0
+    if ((py % 10 == 0 && vy >= 0)); then # check if exactly aligned to row
+        tile "$pc" $((py / 10 + 1))
+        [[ $TL == [#=]]]
+        # pause on this
+}
