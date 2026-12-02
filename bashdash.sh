@@ -68,3 +68,7 @@ rect(){ #r1,c1,r2,c2
     local r s
     printf -v s '%*s' $(($4 - $2 + 1)) ''
 }
+#create basic stuff
+ground(){ rect 16 "$1" 17 "$2" '#'; } #two rows from column $1 to column $2
+lava(){ rect 16 "$1" 17 "$2" '~'; }
+cloud(){ put "$1" $(($2 + 1)) "cccc"; put $(($1 + 1)) "$2" "cccccc"; }
