@@ -78,6 +78,11 @@ level_1(){
     lvl_new 160 "/home/sweet/home"
     cloud 2 10; cloud 3 42; cloud 1 76; cloud 2 108; cloud 3 138
     ground 0 44; ground 48 70; ground 74 100; ground 105 159
+    put 15 3 P
+    put 15 10 "o o o"
+    put 12 14 "====="; put 11 15 "o o o"
+    rect 14 24 15 28 '#'; put 13 25 "ooo"
+    put 15 34 E
     # will write later, going to write physics engine first
 }
 
@@ -216,6 +221,8 @@ update(){
         done
         py=$ny
     fi
+
+    if ((py / 10 >= MAPH)); then RESULT=dead; return; fi # fell off bottom
 
     # touching tiles
     top=$((py / 10)) bot=$(((py + 9) / 10))
