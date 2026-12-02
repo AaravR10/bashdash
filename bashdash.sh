@@ -231,8 +231,29 @@ update(){
         ((top == bot)) && break
     done
 
-    
-
-
-        
+    # updating enemies
+    for i in "{!EX[@]}"; do
+        ((EA[i])) || continue
+        ex=${EX[i]} ey=${EY[i]}
+        if ((tick % 3 == 0)); then
+            nx=$((ex + ED[i]))
+            tile "$nx" "$ey"; w=$TL #what's in front on enemy
+            tile "$nx" $((ey + 1)) # what's under what's in front (TL)
+            # turn around
+            if ((nx < 0 || nx >= LW)) || [[ $w == [#T] || $w == '^' || $w == '~' || $w == '|' || $TL != [#T=] ]]; then
+                ED[i]=$((-ED[i]))
+            else
+                EX[i]=$nx ex=$nx
+            fi
+        fi
+        if ((ex == pc && (ey == top || ey == bot))); then
+            if ((vy > 0 && py < ey * 10)); then
+                EA[i]=0 vy=-12
+                ((jbuf > 0)) && vy=-JUMPV
+                ((score += 100))
+            else
+                RESULT=dead; return
+            fi
+        fi
+    done
 }
