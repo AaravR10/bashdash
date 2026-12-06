@@ -276,3 +276,23 @@ update(){
         fi
     done
 }
+
+# rendering
+render(){
+    # camera stays 1/3 of the way across
+    local camx=$((px / 10 - VW /3))
+    local maxc=$((LW - VW))
+    ((camx > maxc)) && camx=$maxc
+    ((camx < 0)) && camx=0
+    local -a view
+    for ((r = 0; r < MAPH; r++)); do view[r]=${map[r]:camx:VW}; done
+    for i in "${!EX[@]}"; do
+        ((EA[i])) || continue
+        c=$((EX[i] - camx))
+        ((c < 0 || c >= VW)) && continue
+        r=${EY[i]}
+        view[r]=${view[r]:0:c}E${view[r]:c+1}
+    done
+    pr=$(((py + 5) / 10)) c=$((px / 10 - camx))
+    if ((pr >=))
+}
